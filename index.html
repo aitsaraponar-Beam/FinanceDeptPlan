@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy Finance Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background: #05050a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding-bottom: 90px;
+        }
+
+        .galaxy-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(67, 56, 202, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(126, 34, 206, 0.15) 0%, transparent 40%),
+                #05050a;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.25rem;
+        }
+
+        .bottom-nav {
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .neo-gradient-text {
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #chartContainer { width: 150px; height: 150px; margin: 0 auto; }
+
+        .input-dark {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+        }
+
+        .nav-item.active { color: #a78bfa; }
+        
+        .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="galaxy-bg"></div>
+
+    <div class="max-w-md mx-auto px-4 py-6">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6">
+            <div class="flex items-center gap-3">
+                <img id="profile-img" src="" class="w-10 h-10 rounded-full border-2 border-indigo-500/50 object-cover hidden" alt="Profile">
+                <div>
+                    <h1 id="app-title" class="text-2xl font-bold neo-gradient-text">Galaxy Finance</h1>
+                    <p id="current-date" class="text-[10px] text-gray-500 uppercase"></p>
+                </div>
+            </div>
+            <div class="status-indicator flex flex-col items-end">
+                <div class="flex items-center gap-2">
+                    <span id="sync-status" class="w-2 h-2 rounded-full bg-green-500"></span>
+                    <span class="text-[10px] text-gray-400">Cloud Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab 1: Dashboard -->
+        <div id="tab-dashboard" class="tab-content active space-y-5">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="glass-card p-4">
+                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ยอดชำระเดือนนี้</p>
+                    <p id="stat-monthly" class="text-xl font-bold text-red-400 mt-1">฿0</p>
+                    <p id="stat-interest-sum" class="text-[9px] text-gray-500 mt-1 italic">ดอกเบี้ย ฿0</p>
+                </div>
+                <div class="glass-card p-4">
+                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ความสำเร็จการปิดหนี้</p>
+                    <p id="stat-progress-percent" class="text-xl font-bold text-green-400 mt-1">0%</p>
+                    <div class="w-full bg-gray-800 h-1 rounded-full mt-2 overflow-hidden">
+                        <div id="stat-progress-bar" class="bg-green-500 h-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-5 text-center relative overflow-hidden">
+                <div id="chartContainer" class="relative">
+                    <canvas id="debtChart"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span id="stat-total-debt" class="text-lg font-bold text-white">฿0</span>
+                        <span class="text-[8px] text-gray-500 uppercase">หนี้คงค้างรวม</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold text-blue-300 uppercase flex justify-between">
+                    <span>ลำดับการชำระหนี้</span>
+                    <span id="card-count" class="text-[10px] text-gray-500 normal-case font-normal">0 รายการ</span>
+                </h3>
+                <div id="detailed-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Add/Manage -->
+        <div id="tab-manage" class="tab-content space-y-6">
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-bold mb-4 text-blue-300">เพิ่ม/แก้ไขข้อมูล</h3>
+                <form id="card-form" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ชื่อรายการ / บัตร</label>
+                            <input type="text" id="name" placeholder="เช่น KBank Platinum" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ประเภท</label>
+                            <select id="card_type" class="w-full p-3 rounded-xl input-dark text-sm h-[46px]">
+                                <option value="credit">บัตรเครดิต</option>
+                                <option value="loan">เงินกู้/สินเชื่อ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">จ่ายทุกวันที่</label>
+                            <input type="number" id="due_day" min="1" max="31" placeholder="1-31" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">หนี้เริ่มต้น</label>
+                            <input type="number" id="initial_debt" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">หนี้วันนี้</label>
+                            <input type="number" id="balance" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">วงเงินเต็ม</label>
+                            <input type="number" id="limit" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">จ่ายต่อเดือน</label>
+                            <input type="number" id="payment" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ดอกเบี้ย (% ต่อปี)</label>
+                            <input type="number" step="0.01" id="interest_rate" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ประเภทดอกเบี้ย</label>
+                            <select id="interest_type" class="w-full p-3 rounded-xl input-dark text-sm h-[46px]">
+                                <option value="effective">ลดต้นลดดอก</option>
+                                <option value="fixed">คงที่</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-bold shadow-lg active:scale-95 transition-transform text-sm">
+                        + บันทึกข้อมูล
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab 3: History -->
+        <div id="tab-history" class="tab-content space-y-4">
+            <h3 class="text-xs font-bold text-blue-300 uppercase">ประวัติการชำระเงิน</h3>
+            <div id="history-list" class="space-y-2">
+                <!-- History injection -->
+            </div>
+        </div>
+
+        <!-- Tab 4: Settings -->
+        <div id="tab-settings" class="tab-content space-y-6">
+            <h3 class="text-lg font-bold mb-4 text-blue-300">การตั้งค่าระบบ (Settings)</h3>
+
+            <!-- Profile & Branding -->
+            <div class="glass-card p-4 space-y-3">
+                <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">ข้อมูลผู้ใช้งาน (Profile & Branding)</h4>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">ชื่อระบบ (App Name)</label>
+                    <input type="text" id="setting-app-name" placeholder="Galaxy Finance" class="w-full p-3 rounded-xl input-dark text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">รูปโปรไฟล์ (Image URL)</label>
+                    <input type="text" id="setting-profile-img" placeholder="https://..." class="w-full p-3 rounded-xl input-dark text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">สัญลักษณ์สกุลเงิน (Currency)</label>
+                    <input type="text" id="setting-currency" placeholder="฿" class="w-full p-3 rounded-xl input-dark text-sm">
+                </div>
+                <button onclick="saveSettings()" class="w-full bg-indigo-600/60 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg active:scale-95">
+                    บันทึกการตั้งค่า
+                </button>
+            </div>
+
+            <!-- Instruction Manual -->
+            <div class="glass-card p-4 bg-blue-900/10 border-blue-500/20">
+                <h4 class="text-[10px] font-bold text-blue-400 uppercase mb-2 flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                    คู่มือการใช้งาน
+                </h4>
+                <ul class="text-[9px] text-gray-400 space-y-1 list-disc ml-4">
+                    <li>เพิ่มรายการหนี้/บัตรได้ที่เมนู <b>Manage</b> เลือกประเภทและระบุดอกเบี้ย</li>
+                    <li>กดปุ่ม <b>PAY</b> ใน Dashboard เพื่อหักยอดหนี้รายเดือนและบันทึกประวัติ</li>
+                    <li>ตรวจสอบลำดับการจ่ายจาก <b>Due Date</b> (รายการที่ใกล้ถึงจะอยู่บนสุด)</li>
+                    <li>ดูประวัติการจ่ายเงินย้อนหลังได้ที่เมนู <b>History</b></li>
+                </ul>
+            </div>
+
+            <!-- Data & Cloud Management -->
+            <div class="glass-card p-4 space-y-3">
+                <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">จัดการข้อมูล (Data & Cloud)</h4>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">Cloud Sync (Google Sheet Web App URL)</label>
+                    <input type="text" id="setting-sheet-url" placeholder="วาง Web App URL ที่นี่..." class="w-full p-3 rounded-xl input-dark text-[10px]">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 mt-2">
+                    <button onclick="exportData()" class="bg-gray-800 hover:bg-gray-700 text-[10px] text-white py-2.5 rounded-lg font-bold transition-colors">Export Backup</button>
+                    <button onclick="importData()" class="bg-gray-800 hover:bg-gray-700 text-[10px] text-white py-2.5 rounded-lg font-bold transition-colors">Import Backup</button>
+                </div>
+
+                <div class="pt-4 mt-2 border-t border-white/5">
+                    <button onclick="clearAll()" class="w-full text-[10px] text-red-500/40 hover:text-red-500 uppercase tracking-widest transition-colors py-2">Reset All Local Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 w-full bottom-nav flex justify-around items-center py-3 z-50 px-2 pb-5">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-item active flex flex-col items-center gap-1 flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+            <span class="text-[8px] uppercase font-bold tracking-tighter">Dashboard</span>
+        </button>
+        <button onclick="switchTab('manage')" id="btn-manage" class="nav-item flex flex-col items-center gap-1 text-gray-500 flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="text-[8px] uppercase font-bold tracking-tighter">Manage</span>
+        </button>
+        <button onclick="switchTab('history')" id="btn-history" class="nav-item flex flex-col items-center gap-1 text-gray-500 flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span class="text-[8px] uppercase font-bold tracking-tighter">History</span>
+        </button>
+        <button onclick="switchTab('settings')" id="btn-settings" class="nav-item flex flex-col items-center gap-1 text-gray-500 flex-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <span class="text-[8px] uppercase font-bold tracking-tighter">Settings</span>
+        </button>
+    </nav>
+
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 opacity-0 transition-opacity bg-indigo-600 text-white px-5 py-2 rounded-full text-[10px] shadow-2xl z-50 pointer-events-none">Success!</div>
+
+    <script>
+        let cards = JSON.parse(localStorage.getItem('galaxy_cards_v3')) || [];
+        let history = JSON.parse(localStorage.getItem('galaxy_history')) || [];
+        let sysSettings = JSON.parse(localStorage.getItem('galaxy_settings')) || {
+            appName: 'Galaxy Finance',
+            profileImg: '',
+            currency: '฿',
+            sheetUrl: ''
+        };
+        let myChart = null;
+
+        // Init System settings & UI
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('th-TH', options);
+        applySettings();
+
+        function applySettings() {
+            document.getElementById('app-title').innerText = sysSettings.appName || 'Galaxy Finance';
+            document.getElementById('setting-app-name').value = sysSettings.appName || '';
+            document.getElementById('setting-profile-img').value = sysSettings.profileImg || '';
+            document.getElementById('setting-currency').value = sysSettings.currency || '฿';
+            document.getElementById('setting-sheet-url').value = sysSettings.sheetUrl || '';
+
+            const profileEl = document.getElementById('profile-img');
+            if(sysSettings.profileImg) {
+                profileEl.src = sysSettings.profileImg;
+                profileEl.classList.remove('hidden');
+            } else {
+                profileEl.classList.add('hidden');
+            }
+        }
+
+        function saveSettings() {
+            sysSettings = {
+                appName: document.getElementById('setting-app-name').value,
+                profileImg: document.getElementById('setting-profile-img').value,
+                currency: document.getElementById('setting-currency').value || '฿',
+                sheetUrl: document.getElementById('setting-sheet-url').value
+            };
+            localStorage.setItem('galaxy_settings', JSON.stringify(sysSettings));
+            applySettings();
+            renderDashboard();
+            renderHistory();
+            showToast('บันทึกการตั้งค่าแล้ว!');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.classList.add('text-gray-500'); });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`btn-${tabName}`).classList.add('active');
+            document.getElementById(`btn-${tabName}`).classList.remove('text-gray-500');
+            if(tabName === 'dashboard') renderDashboard();
+            if(tabName === 'history') renderHistory();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('opacity-100');
+            setTimeout(() => toast.classList.remove('opacity-100'), 2500);
+        }
+
+        document.getElementById('card-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newCard = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                card_type: document.getElementById('card_type').value,
+                due_day: parseInt(document.getElementById('due_day').value),
+                initial_debt: parseFloat(document.getElementById('initial_debt').value),
+                balance: parseFloat(document.getElementById('balance').value),
+                limit: parseFloat(document.getElementById('limit').value),
+                payment: parseFloat(document.getElementById('payment').value),
+                interest_rate: parseFloat(document.getElementById('interest_rate').value),
+                interest_type: document.getElementById('interest_type').value
+            };
+            cards.push(newCard);
+            saveData();
+            e.target.reset();
+            showToast('บันทึกรายการสำเร็จ');
+            switchTab('dashboard');
+        });
+
+        function makePayment(id) {
+            const index = cards.findIndex(c => c.id === id);
+            if (index === -1) return;
+            
+            const card = cards[index];
+            const paymentAmount = card.payment;
+            
+            history.unshift({
+                id: Date.now(),
+                cardName: card.name,
+                amount: paymentAmount,
+                date: new Date().toLocaleString('th-TH')
+            });
+
+            card.balance = Math.max(0, card.balance - paymentAmount);
+            
+            saveData();
+            showToast(`จ่าย ${card.name} สำเร็จ ${sysSettings.currency}${paymentAmount.toLocaleString()}`);
+            renderDashboard();
+        }
+
+        function saveData() {
+            localStorage.setItem('galaxy_cards_v3', JSON.stringify(cards));
+            localStorage.setItem('galaxy_history', JSON.stringify(history));
+        }
+
+        function exportData() {
+            const data = { cards, history, sysSettings };
+            const dataStr = JSON.stringify(data);
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = dataStr;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกข้อมูล Export ลง Clipboard แล้ว!');
+            } catch (err) {
+                prompt('คัดลอกข้อความด้านล่างเพื่อเก็บ Backup:', dataStr);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function importData() {
+            const input = prompt('วางข้อมูล Backup (JSON) ที่เคย Export ไว้ที่นี่:');
+            if (input) {
+                try {
+                    const data = JSON.parse(input);
+                    if (data.cards) cards = data.cards;
+                    if (data.history) history = data.history;
+                    if (data.sysSettings) sysSettings = data.sysSettings;
+                    saveData();
+                    localStorage.setItem('galaxy_settings', JSON.stringify(sysSettings));
+                    location.reload();
+                } catch(e) {
+                    alert('รูปแบบข้อมูลไม่ถูกต้อง!');
+                }
+            }
+        }
+
+        function calculateMonthsLeft(balance, monthlyPayment, annualRate, type) {
+            if (monthlyPayment <= 0 || balance <= 0) return 0;
+            const r = (annualRate / 100) / 12;
+            if (type === 'fixed') {
+                const monthlyInt = (balance * (annualRate/100)) / 12;
+                if (monthlyPayment <= monthlyInt) return Infinity;
+                return Math.ceil(balance / (monthlyPayment - monthlyInt));
+            } else {
+                if (balance * r >= monthlyPayment) return Infinity;
+                return Math.ceil(-Math.log(1 - (r * balance) / monthlyPayment) / Math.log(1 + r));
+            }
+        }
+
+        function renderDashboard() {
+            const today = new Date().getDate();
+            cards.sort((a, b) => {
+                let diffA = a.due_day - today; if (diffA < 0) diffA += 31;
+                let diffB = b.due_day - today; if (diffB < 0) diffB += 31;
+                return diffA - diffB;
+            });
+
+            const totalMonthly = cards.reduce((sum, c) => sum + c.payment, 0);
+            const totalBalance = cards.reduce((sum, c) => sum + c.balance, 0);
+            const totalInitial = cards.reduce((sum, c) => sum + c.initial_debt, 0);
+            const totalLimit = cards.reduce((sum, c) => sum + c.limit, 0);
+            const totalInterest = cards.reduce((sum, c) => sum + (c.balance * (c.interest_rate/100/12)), 0);
+            const progress = totalInitial > 0 ? ((totalInitial - totalBalance) / totalInitial) * 100 : 0;
+            const cur = sysSettings.currency;
+
+            document.getElementById('stat-monthly').innerText = `${cur}${totalMonthly.toLocaleString()}`;
+            document.getElementById('stat-interest-sum').innerText = `ดอกเบี้ย ${cur}${totalInterest.toLocaleString(undefined, {maximumFractionDigits:0})}`;
+            document.getElementById('stat-progress-percent').innerText = `${Math.max(0, Math.floor(progress))}%`;
+            document.getElementById('stat-progress-bar').style.width = `${Math.max(0, Math.min(100, progress))}%`;
+            document.getElementById('stat-total-debt').innerText = `${cur}${totalBalance.toLocaleString()}`;
+            document.getElementById('card-count').innerText = `${cards.length} รายการ`;
+
+            const listEl = document.getElementById('detailed-list');
+            listEl.innerHTML = cards.map(card => {
+                const months = calculateMonthsLeft(card.balance, card.payment, card.interest_rate, card.interest_type);
+                const isUrgent = Math.abs(card.due_day - today) <= 3;
+                const available = card.limit - card.balance;
+
+                return `
+                    <div class="glass-card p-4 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="text-sm font-bold text-white">${card.name}</h4>
+                                    <span class="text-[8px] px-2 py-0.5 rounded-full ${isUrgent ? 'badge-urgent' : 'badge-info'} uppercase font-bold">
+                                        ทุกวันที่ ${card.due_day}
+                                    </span>
+                                </div>
+                                <p class="text-[9px] text-gray-500 uppercase mt-0.5">${card.card_type === 'credit' ? 'บัตรเครดิต' : 'เงินกู้'} • ดอกเบี้ย ${card.interest_rate}%</p>
+                            </div>
+                            <button onclick="makePayment(${card.id})" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] px-3 py-1.5 rounded-lg font-bold shadow-lg transition-all active:scale-90">
+                                PAY ${cur}${card.payment.toLocaleString()}
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 text-[9px] border-y border-white/5 py-2">
+                            <div>
+                                <p class="text-gray-500 uppercase">วงเงินเต็ม / คงเหลือ</p>
+                                <p class="text-gray-200">${cur}${card.limit.toLocaleString()} / <span class="text-green-400">${cur}${available.toLocaleString()}</span></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-500 uppercase">จะหมดหนี้ใน</p>
+                                <p class="${months === Infinity ? 'text-red-400' : 'text-blue-400'} font-bold">${months === Infinity ? 'ชำระไม่พอดอกเบี้ย' : months + ' เดือน'}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center text-[10px]">
+                            <span class="text-gray-400">หนี้ปัจจุบัน: <span class="text-white font-bold">${cur}${card.balance.toLocaleString()}</span></span>
+                            <button onclick="deleteCard(${card.id})" class="text-gray-700 hover:text-red-500 transition-colors text-[9px]">ลบรายการ</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            updateChart(totalBalance, totalLimit - totalBalance);
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            if (history.length === 0) {
+                listEl.innerHTML = `<div class="p-10 text-center text-gray-600 text-xs italic">ยังไม่มีประวัติการชำระเงิน</div>`;
+                return;
+            }
+            listEl.innerHTML = history.map(h => `
+                <div class="glass-card p-3 flex justify-between items-center border-l-2 border-green-500">
+                    <div>
+                        <p class="text-xs font-bold text-white">${h.cardName}</p>
+                        <p class="text-[9px] text-gray-500">${h.date}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs font-bold text-green-400">+ ${sysSettings.currency}${h.amount.toLocaleString()}</p>
+                        <p class="text-[8px] text-gray-500 uppercase">ชำระแล้ว</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateChart(debt, available) {
+            const ctx = document.getElementById('debtChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            myChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['หนี้', 'ว่าง'],
+                    datasets: [{ data: [debt, Math.max(0, available)], backgroundColor: ['#f87171', '#34d399'], borderColor: 'transparent' }]
+                },
+                options: { cutout: '85%', responsive: true, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function deleteCard(id) { if(confirm('ลบรายการนี้?')) { cards = cards.filter(c => c.id !== id); saveData(); renderDashboard(); } }
+        function clearAll() { if(confirm('แน่ใจหรือไม่ที่จะลบข้อมูลทุกอย่างในเครื่อง?')) { cards = []; history = []; saveData(); location.reload(); } }
+
+        window.onload = renderDashboard;
+    </script>
+</body>
+</html>
