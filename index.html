@@ -13,7 +13,7 @@
             background: #05050a;
             color: #e0e0e0;
             min-height: 100vh;
-            padding-bottom: 90px;
+            padding-bottom: 100px;
         }
 
         .galaxy-bg {
@@ -61,29 +61,40 @@
             color: white !important;
         }
 
+        .input-dark::placeholder {
+            color: rgba(255, 255, 255, 0.3) !important;
+        }
+
         .nav-item.active { color: #a78bfa; }
         
         .badge-urgent { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
         .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-recommend { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.3); }
+        .badge-final { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-manual { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
     </style>
 </head>
 <body>
     <div class="galaxy-bg"></div>
 
     <div class="max-w-md mx-auto px-4 py-6">
-        <!-- Header -->
+        <!-- Header Section -->
         <header class="flex justify-between items-center mb-6">
             <div class="flex items-center gap-3">
-                <img id="profile-img" src="" class="w-10 h-10 rounded-full border-2 border-indigo-500/50 object-cover hidden" alt="Profile">
                 <div>
-                    <h1 id="app-title" class="text-2xl font-bold neo-gradient-text">Galaxy Finance</h1>
+                    <h1 id="display-app-name" class="text-2xl font-bold neo-gradient-text">Galaxy Finance</h1>
                     <p id="current-date" class="text-[10px] text-gray-500 uppercase"></p>
                 </div>
             </div>
-            <div class="status-indicator flex flex-col items-end">
+            <div class="status-indicator text-right">
                 <div class="flex items-center gap-2">
                     <span id="sync-status" class="w-2 h-2 rounded-full bg-green-500"></span>
-                    <span class="text-[10px] text-gray-400">Cloud Ready</span>
+                    <span class="text-[10px] text-gray-400">System Active</span>
                 </div>
             </div>
         </header>
@@ -92,12 +103,12 @@
         <div id="tab-dashboard" class="tab-content active space-y-5">
             <div class="grid grid-cols-2 gap-3">
                 <div class="glass-card p-4">
-                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ยอดชำระเดือนนี้</p>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ยอดชำระเดือนนี้รวม</p>
                     <p id="stat-monthly" class="text-xl font-bold text-red-400 mt-1">฿0</p>
                     <p id="stat-interest-sum" class="text-[9px] text-gray-500 mt-1 italic">ดอกเบี้ย ฿0</p>
                 </div>
                 <div class="glass-card p-4">
-                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ความสำเร็จการปิดหนี้</p>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-tighter">ปิดหนี้ไปแล้ว</p>
                     <p id="stat-progress-percent" class="text-xl font-bold text-green-400 mt-1">0%</p>
                     <div class="w-full bg-gray-800 h-1 rounded-full mt-2 overflow-hidden">
                         <div id="stat-progress-bar" class="bg-green-500 h-full transition-all duration-1000" style="width: 0%"></div>
@@ -116,29 +127,33 @@
             </div>
 
             <div class="space-y-3">
-                <h3 class="text-xs font-bold text-blue-300 uppercase flex justify-between">
-                    <span>ลำดับการชำระหนี้</span>
+                <h3 class="text-xs font-bold text-blue-300 uppercase flex justify-between px-1">
+                    <span>ตารางลำดับการชำระ</span>
                     <span id="card-count" class="text-[10px] text-gray-500 normal-case font-normal">0 รายการ</span>
                 </h3>
                 <div id="detailed-list" class="space-y-3"></div>
             </div>
         </div>
 
-        <!-- Tab 2: Add/Manage -->
+        <!-- Tab 2: Manage -->
         <div id="tab-manage" class="tab-content space-y-6">
             <div class="glass-card p-6">
-                <h3 class="text-lg font-bold mb-4 text-blue-300">เพิ่ม/แก้ไขข้อมูล</h3>
+                <h3 class="text-lg font-bold mb-4 text-blue-300">จัดการข้อมูลหนี้/สินเชื่อ</h3>
                 <form id="card-form" class="space-y-4">
                     <div class="grid grid-cols-2 gap-3">
                         <div class="col-span-2">
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ชื่อรายการ / บัตร</label>
-                            <input type="text" id="name" placeholder="เช่น KBank Platinum" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ชื่อรายการ (เช่น บัตรเครดิต K-Bank)</label>
+                            <input type="text" id="name" maxlength="10" placeholder="ระบุชื่อเรียก..." class="w-full p-3 rounded-xl input-dark text-sm" required>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ประเภท</label>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ประเภทสินเชื่อ</label>
                             <select id="card_type" class="w-full p-3 rounded-xl input-dark text-sm h-[46px]">
-                                <option value="credit">บัตรเครดิต</option>
-                                <option value="loan">เงินกู้/สินเชื่อ</option>
+                                <option value="credit_card">บัตรเครดิต</option>
+                                <option value="cash_card">บัตรกดเงินสด</option>
+                                <option value="home_loan">สินเชื่อบ้าน</option>
+                                <option value="car_loan">สินเชื่อรถยนต์</option>
+                                <option value="personal_loan">สินเชื่อส่วนบุคคล</option>
+                                <option value="informal_loan">เงินกู้นอกระบบ</option>
                             </select>
                         </div>
                         <div>
@@ -148,39 +163,39 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">หนี้เริ่มต้น</label>
-                            <input type="number" id="initial_debt" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ยอดกู้/หนี้เริ่มแรก (฿)</label>
+                            <input type="number" id="initial_debt" placeholder="ยอดกู้ทั้งหมด" class="w-full p-3 rounded-xl input-dark text-sm" required>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">หนี้วันนี้</label>
-                            <input type="number" id="balance" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">วงเงินเต็ม</label>
-                            <input type="number" id="limit" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">จ่ายต่อเดือน</label>
-                            <input type="number" id="payment" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ยอดหนี้คงเหลือ (฿)</label>
+                            <input type="number" id="balance" placeholder="ยอดปัจจุบัน" class="w-full p-3 rounded-xl input-dark text-sm" required>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ดอกเบี้ย (% ต่อปี)</label>
-                            <input type="number" step="0.01" id="interest_rate" placeholder="0" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">วงเงินอนุมัติ (฿)</label>
+                            <input type="number" id="limit" placeholder="Limit" class="w-full p-3 rounded-xl input-dark text-sm" required>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ประเภทดอกเบี้ย</label>
-                            <select id="interest_type" class="w-full p-3 rounded-xl input-dark text-sm h-[46px]">
-                                <option value="effective">ลดต้นลดดอก</option>
-                                <option value="fixed">คงที่</option>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ยอดผ่อนต่อเดือน (฿)</label>
+                            <input type="number" id="payment" placeholder="ยอดที่ต้องจ่าย" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">อัตราดอกเบี้ย</label>
+                            <input type="number" step="0.01" id="interest_rate" placeholder="ระบุตัวเลข" class="w-full p-3 rounded-xl input-dark text-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-gray-400 mb-1 uppercase tracking-widest">ต่อหน่วย</label>
+                            <select id="interest_unit" class="w-full p-3 rounded-xl input-dark text-xs h-[46px]">
+                                <option value="year">/ ปี</option>
+                                <option value="month">/ เดือน</option>
                             </select>
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-bold shadow-lg active:scale-95 transition-transform text-sm">
-                        + บันทึกข้อมูล
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white py-3 rounded-xl font-bold shadow-lg active:scale-95 transition-transform text-sm mt-2">
+                        + บันทึกข้อมูลสินเชื่อ
                     </button>
                 </form>
             </div>
@@ -188,78 +203,115 @@
 
         <!-- Tab 3: History -->
         <div id="tab-history" class="tab-content space-y-4">
-            <h3 class="text-xs font-bold text-blue-300 uppercase">ประวัติการชำระเงิน</h3>
-            <div id="history-list" class="space-y-2">
-                <!-- History injection -->
-            </div>
+            <h3 class="text-xs font-bold text-blue-300 uppercase px-1">ประวัติการชำระเงินแยกรายเดือน</h3>
+            <div id="history-list" class="space-y-6"></div>
         </div>
 
         <!-- Tab 4: Settings -->
         <div id="tab-settings" class="tab-content space-y-6">
-            <h3 class="text-lg font-bold mb-4 text-blue-300">การตั้งค่าระบบ (Settings)</h3>
+            <!-- App Customization -->
+            <div class="glass-card p-5 space-y-4">
+                <h3 class="text-sm font-bold text-blue-300 uppercase">ตั้งค่าแอปพลิเคชัน</h3>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">ชื่อระบบของคุณ</label>
+                    <input type="text" id="set-app-name" class="w-full p-3 rounded-xl input-dark text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">สัญลักษณ์สกุลเงิน</label>
+                    <input type="text" id="set-currency" placeholder="฿" class="w-full p-3 rounded-xl input-dark text-sm">
+                </div>
+                <button onclick="saveAppSettings()" class="w-full bg-indigo-600/50 hover:bg-indigo-600 py-2.5 rounded-xl text-xs font-bold transition-all">บันทึกการตั้งค่า</button>
+            </div>
 
-            <!-- Profile & Branding -->
-            <div class="glass-card p-4 space-y-3">
-                <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">ข้อมูลผู้ใช้งาน (Profile & Branding)</h4>
-                <div>
-                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">ชื่อระบบ (App Name)</label>
-                    <input type="text" id="setting-app-name" placeholder="Galaxy Finance" class="w-full p-3 rounded-xl input-dark text-sm">
+            <!-- Cloud Management -->
+            <div class="glass-card p-5 space-y-4">
+                <h3 class="text-sm font-bold text-blue-300 uppercase">จัดการข้อมูล Cloud</h3>
+                <div class="p-3 bg-blue-900/10 border border-blue-500/20 rounded-xl">
+                    <p class="text-[10px] text-blue-300 leading-relaxed italic">
+                        * แนะนำให้ Backup ทุกครั้งหลังมีการเปลี่ยนแปลงข้อมูล
+                    </p>
                 </div>
                 <div>
-                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">รูปโปรไฟล์ (Image URL)</label>
-                    <input type="text" id="setting-profile-img" placeholder="https://..." class="w-full p-3 rounded-xl input-dark text-sm">
+                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">Google Sheet Web App URL</label>
+                    <input type="text" id="set-sheet-url" placeholder="https://script.google.com/..." class="w-full p-3 rounded-xl input-dark text-[10px]">
                 </div>
-                <div>
-                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">สัญลักษณ์สกุลเงิน (Currency)</label>
-                    <input type="text" id="setting-currency" placeholder="฿" class="w-full p-3 rounded-xl input-dark text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="cloudBackup()" class="bg-blue-600/80 hover:bg-blue-500 text-white py-3 rounded-xl text-[10px] font-bold shadow-lg">Backup to Cloud</button>
+                    <button onclick="cloudRestore()" class="bg-purple-600/80 hover:bg-purple-500 text-white py-3 rounded-xl text-[10px] font-bold shadow-lg">Restore from Cloud</button>
                 </div>
-                <button onclick="saveSettings()" class="w-full bg-indigo-600/60 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg active:scale-95">
-                    บันทึกการตั้งค่า
+            </div>
+
+            <!-- Detailed Guide (Toggleable) -->
+            <div class="glass-card overflow-hidden">
+                <button onclick="toggleGuide()" class="w-full p-5 flex justify-between items-center hover:bg-white/5 transition-colors">
+                    <h3 class="text-sm font-bold text-indigo-300 uppercase">คู่มือการใช้งานแบบละเอียด</h3>
+                    <svg id="guide-arrow" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
                 </button>
-            </div>
-
-            <!-- Instruction Manual -->
-            <div class="glass-card p-4 bg-blue-900/10 border-blue-500/20">
-                <h4 class="text-[10px] font-bold text-blue-400 uppercase mb-2 flex items-center gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
-                    คู่มือการใช้งาน
-                </h4>
-                <ul class="text-[9px] text-gray-400 space-y-1 list-disc ml-4">
-                    <li>เพิ่มรายการหนี้/บัตรได้ที่เมนู <b>Manage</b> เลือกประเภทและระบุดอกเบี้ย</li>
-                    <li>กดปุ่ม <b>PAY</b> ใน Dashboard เพื่อหักยอดหนี้รายเดือนและบันทึกประวัติ</li>
-                    <li>ตรวจสอบลำดับการจ่ายจาก <b>Due Date</b> (รายการที่ใกล้ถึงจะอยู่บนสุด)</li>
-                    <li>ดูประวัติการจ่ายเงินย้อนหลังได้ที่เมนู <b>History</b></li>
-                </ul>
-            </div>
-
-            <!-- Data & Cloud Management -->
-            <div class="glass-card p-4 space-y-3">
-                <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">จัดการข้อมูล (Data & Cloud)</h4>
-                <div>
-                    <label class="block text-[10px] text-gray-500 mb-1 uppercase">Cloud Sync (Google Sheet Web App URL)</label>
-                    <input type="text" id="setting-sheet-url" placeholder="วาง Web App URL ที่นี่..." class="w-full p-3 rounded-xl input-dark text-[10px]">
-                </div>
                 
-                <div class="grid grid-cols-2 gap-3 mt-2">
-                    <button onclick="exportData()" class="bg-gray-800 hover:bg-gray-700 text-[10px] text-white py-2.5 rounded-lg font-bold transition-colors">Export Backup</button>
-                    <button onclick="importData()" class="bg-gray-800 hover:bg-gray-700 text-[10px] text-white py-2.5 rounded-lg font-bold transition-colors">Import Backup</button>
-                </div>
+                <div id="guide-content" class="hidden px-5 pb-5 space-y-4 text-gray-300 border-t border-white/5 pt-4">
+                    <!-- Section 1 -->
+                    <div class="border-b border-white/5 pb-3">
+                        <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-indigo-500 text-[10px] flex items-center justify-center">1</span>
+                            การเริ่มต้นใช้งาน (Manage)
+                        </h4>
+                        <ul class="text-[11px] space-y-2 list-disc ml-6 leading-relaxed">
+                            <li>ไปที่เมนู <span class="text-indigo-400 font-bold">MANAGE</span> เพื่อเพิ่มสินเชื่อใหม่</li>
+                            <li>ใส่ยอดปัจจุบันตามหน้าแอปธนาคารในช่อง <span class="text-white">ยอดหนี้คงเหลือ</span></li>
+                            <li>เลือกหน่วยดอกเบี้ยให้ถูกต้อง (เช่น 16% ต่อปี หรือ 1.5% ต่อเดือน)</li>
+                        </ul>
+                    </div>
 
-                <div class="pt-4 mt-2 border-t border-white/5">
-                    <button onclick="clearAll()" class="w-full text-[10px] text-red-500/40 hover:text-red-500 uppercase tracking-widest transition-colors py-2">Reset All Local Data</button>
+                    <!-- Section 2 -->
+                    <div class="border-b border-white/5 pb-3">
+                        <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-indigo-500 text-[10px] flex items-center justify-center">2</span>
+                            การชำระเงิน (Dashboard)
+                        </h4>
+                        <ul class="text-[11px] space-y-2 list-disc ml-6 leading-relaxed">
+                            <li><span class="text-white">ปุ่ม PAY (แก้ไขได้):</span> คุณสามารถเปลี่ยนตัวเลขยอดจ่ายได้ตามสถานการณ์จริง</li>
+                            <li><span class="text-red-400">คำเตือนยอดไม่คลุมดอกเบี้ย:</span> แอปจะเตือนหากคุณจ่ายน้อยเกินไปจนไม่สามารถตัดเงินต้นได้</li>
+                        </ul>
+                    </div>
+
+                    <!-- Section 3 -->
+                    <div class="border-b border-white/5 pb-3">
+                        <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-indigo-500 text-[10px] flex items-center justify-center">3</span>
+                            ประวัติการเงิน (History)
+                        </h4>
+                        <ul class="text-[11px] space-y-2 list-disc ml-6 leading-relaxed">
+                            <li>ดูยอดรวมที่จ่ายไปในแต่ละเดือน และรายการย่อยที่มีการระบุ <span class="text-amber-400 font-bold">Manual</span> เมื่อคุณแก้ตัวเลขเอง</li>
+                        </ul>
+                    </div>
+
+                    <!-- Section 4 -->
+                    <div>
+                        <h4 class="text-xs font-bold text-white mb-2 flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-indigo-500 text-[10px] flex items-center justify-center">4</span>
+                            การสำรองข้อมูล (Cloud Sync)
+                        </h4>
+                        <ul class="text-[11px] space-y-2 list-disc ml-6 leading-relaxed">
+                            <li>ข้อมูลแอปนี้จะถูกเก็บไว้ใน Browser ของคุณเท่านั้น แนะนำให้ใช้ <span class="text-white font-bold">Cloud Backup</span> สม่ำเสมอ</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
+
+            <p class="text-[9px] text-center text-gray-600 pb-10">Galaxy Finance Pro v5.1.1 • Designed for Financial Freedom</p>
         </div>
     </div>
 
     <!-- Bottom Nav -->
-    <nav class="fixed bottom-0 left-0 w-full bottom-nav flex justify-around items-center py-3 z-50 px-2 pb-5">
+    <nav class="fixed bottom-0 left-0 w-full bottom-nav flex justify-around items-center py-3 z-50 px-2 pb-6">
         <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-item active flex flex-col items-center gap-1 flex-1">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
-            <span class="text-[8px] uppercase font-bold tracking-tighter">Dashboard</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <span class="text-[8px] uppercase font-bold tracking-tighter">Home</span>
         </button>
         <button onclick="switchTab('manage')" id="btn-manage" class="nav-item flex flex-col items-center gap-1 text-gray-500 flex-1">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
             <span class="text-[8px] uppercase font-bold tracking-tighter">Manage</span>
         </button>
         <button onclick="switchTab('history')" id="btn-history" class="nav-item flex flex-col items-center gap-1 text-gray-500 flex-1">
@@ -272,52 +324,32 @@
         </button>
     </nav>
 
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 opacity-0 transition-opacity bg-indigo-600 text-white px-5 py-2 rounded-full text-[10px] shadow-2xl z-50 pointer-events-none">Success!</div>
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 opacity-0 transition-all duration-300 bg-indigo-600 text-white px-5 py-3 rounded-2xl text-[10px] shadow-2xl z-50 flex items-center gap-4 pointer-events-none">
+        <span id="toast-msg">Success!</span>
+        <button id="undo-btn" class="hidden bg-white/20 px-2 py-1 rounded-lg font-bold uppercase pointer-events-auto">Undo</button>
+    </div>
 
     <script>
-        let cards = JSON.parse(localStorage.getItem('galaxy_cards_v3')) || [];
-        let history = JSON.parse(localStorage.getItem('galaxy_history')) || [];
-        let sysSettings = JSON.parse(localStorage.getItem('galaxy_settings')) || {
-            appName: 'Galaxy Finance',
-            profileImg: '',
-            currency: '฿',
-            sheetUrl: ''
-        };
+        let cards = JSON.parse(localStorage.getItem('galaxy_cards_v5')) || [];
+        let history = JSON.parse(localStorage.getItem('galaxy_history_v5')) || [];
+        let sysSettings = JSON.parse(localStorage.getItem('galaxy_sys')) || { appName: 'Galaxy Finance', currency: '฿', sheetUrl: '' };
+        let historyExpanded = JSON.parse(localStorage.getItem('galaxy_history_expanded')) || {};
+        let lastDeletedCard = null;
+        let undoTimeout = null;
         let myChart = null;
 
-        // Init System settings & UI
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        document.getElementById('current-date').innerText = new Date().toLocaleDateString('th-TH', options);
-        applySettings();
-
-        function applySettings() {
-            document.getElementById('app-title').innerText = sysSettings.appName || 'Galaxy Finance';
-            document.getElementById('setting-app-name').value = sysSettings.appName || '';
-            document.getElementById('setting-profile-img').value = sysSettings.profileImg || '';
-            document.getElementById('setting-currency').value = sysSettings.currency || '฿';
-            document.getElementById('setting-sheet-url').value = sysSettings.sheetUrl || '';
-
-            const profileEl = document.getElementById('profile-img');
-            if(sysSettings.profileImg) {
-                profileEl.src = sysSettings.profileImg;
-                profileEl.classList.remove('hidden');
-            } else {
-                profileEl.classList.add('hidden');
-            }
-        }
-
-        function saveSettings() {
-            sysSettings = {
-                appName: document.getElementById('setting-app-name').value,
-                profileImg: document.getElementById('setting-profile-img').value,
-                currency: document.getElementById('setting-currency').value || '฿',
-                sheetUrl: document.getElementById('setting-sheet-url').value
-            };
-            localStorage.setItem('galaxy_settings', JSON.stringify(sysSettings));
-            applySettings();
+        window.onload = () => {
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+            loadSettingsToUI();
             renderDashboard();
-            renderHistory();
-            showToast('บันทึกการตั้งค่าแล้ว!');
+        };
+
+        // NEW: Toggle Guide Function
+        function toggleGuide() {
+            const content = document.getElementById('guide-content');
+            const arrow = document.getElementById('guide-arrow');
+            content.classList.toggle('hidden');
+            arrow.classList.toggle('rotate-180');
         }
 
         function switchTab(tabName) {
@@ -330,15 +362,48 @@
             if(tabName === 'history') renderHistory();
         }
 
-        function showToast(msg) {
+        function showToast(msg, canUndo = false) {
             const toast = document.getElementById('toast');
-            toast.innerText = msg;
+            const toastMsg = document.getElementById('toast-msg');
+            const undoBtn = document.getElementById('undo-btn');
+            clearTimeout(undoTimeout);
+            toastMsg.innerText = msg;
+            if(canUndo) { undoBtn.classList.remove('hidden'); toast.classList.remove('pointer-events-none'); } 
+            else { undoBtn.classList.add('hidden'); toast.classList.add('pointer-events-none'); }
             toast.classList.add('opacity-100');
-            setTimeout(() => toast.classList.remove('opacity-100'), 2500);
+            toast.style.transform = 'translateX(-50%) translateY(-10px)';
+            undoTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+                toast.classList.add('pointer-events-none');
+            }, 5000);
+        }
+
+        document.getElementById('undo-btn').onclick = () => {
+            if(lastDeletedCard) { cards.push(lastDeletedCard); lastDeletedCard = null; saveData(); renderDashboard(); document.getElementById('toast').classList.remove('opacity-100'); }
+        };
+
+        function loadSettingsToUI() {
+            document.getElementById('display-app-name').innerText = sysSettings.appName;
+            document.getElementById('set-app-name').value = sysSettings.appName;
+            document.getElementById('set-currency').value = sysSettings.currency;
+            document.getElementById('set-sheet-url').value = sysSettings.sheetUrl;
+        }
+
+        function saveAppSettings() {
+            sysSettings.appName = document.getElementById('set-app-name').value || 'Galaxy Finance';
+            sysSettings.currency = document.getElementById('set-currency').value || '฿';
+            sysSettings.sheetUrl = document.getElementById('set-sheet-url').value;
+            localStorage.setItem('galaxy_sys', JSON.stringify(sysSettings));
+            loadSettingsToUI();
+            showToast('บันทึกการตั้งค่าแล้ว');
         }
 
         document.getElementById('card-form').addEventListener('submit', (e) => {
             e.preventDefault();
+            const rate = parseFloat(document.getElementById('interest_rate').value);
+            const unit = document.getElementById('interest_unit').value;
+            const annualRate = unit === 'month' ? rate * 12 : rate;
             const newCard = {
                 id: Date.now(),
                 name: document.getElementById('name').value,
@@ -348,193 +413,231 @@
                 balance: parseFloat(document.getElementById('balance').value),
                 limit: parseFloat(document.getElementById('limit').value),
                 payment: parseFloat(document.getElementById('payment').value),
-                interest_rate: parseFloat(document.getElementById('interest_rate').value),
-                interest_type: document.getElementById('interest_type').value
+                interest_rate: annualRate,
+                orig_rate: rate,
+                orig_unit: unit
             };
             cards.push(newCard);
             saveData();
             e.target.reset();
-            showToast('บันทึกรายการสำเร็จ');
             switchTab('dashboard');
         });
 
-        function makePayment(id) {
-            const index = cards.findIndex(c => c.id === id);
-            if (index === -1) return;
-            
-            const card = cards[index];
-            const paymentAmount = card.payment;
-            
-            history.unshift({
-                id: Date.now(),
-                cardName: card.name,
-                amount: paymentAmount,
-                date: new Date().toLocaleString('th-TH')
-            });
-
-            card.balance = Math.max(0, card.balance - paymentAmount);
-            
-            saveData();
-            showToast(`จ่าย ${card.name} สำเร็จ ${sysSettings.currency}${paymentAmount.toLocaleString()}`);
-            renderDashboard();
-        }
-
         function saveData() {
-            localStorage.setItem('galaxy_cards_v3', JSON.stringify(cards));
-            localStorage.setItem('galaxy_history', JSON.stringify(history));
+            localStorage.setItem('galaxy_cards_v5', JSON.stringify(cards));
+            localStorage.setItem('galaxy_history_v5', JSON.stringify(history));
+            localStorage.setItem('galaxy_history_expanded', JSON.stringify(historyExpanded));
         }
 
-        function exportData() {
-            const data = { cards, history, sysSettings };
-            const dataStr = JSON.stringify(data);
+        function calculateInterest(card) {
+            const monthlyRate = (card.interest_rate / 100) / 12;
+            const isFlat = ['car_loan', 'informal_loan'].includes(card.card_type);
+            return isFlat ? card.initial_debt * monthlyRate : card.balance * monthlyRate;
+        }
+
+        function makePayment(id) {
+            const card = cards.find(c => c.id === id);
+            if(!card) return;
+            const payInput = document.getElementById(`pay-input-${id}`);
+            let actualPayment = parseFloat(payInput.value);
+            const interestAmount = calculateInterest(card);
+            const payoffAmount = card.balance + interestAmount;
+            if (actualPayment > payoffAmount) actualPayment = payoffAmount;
+            if (isNaN(actualPayment) || actualPayment <= 0) { showToast("ระบุยอดที่ถูกต้อง"); return; }
+            const principalCut = Math.max(0, actualPayment - interestAmount);
+            const isManual = Math.abs(actualPayment - (payoffAmount < card.payment ? payoffAmount : card.payment)) > 0.01;
+            history.unshift({ id: Date.now(), name: card.name, card_type: card.card_type, amount: actualPayment, interest: interestAmount, principal: principalCut, date: new Date().toLocaleString('th-TH'), timestamp: Date.now(), isManual: isManual });
+            card.balance = Math.max(0, card.balance - principalCut);
+            saveData();
+            renderDashboard();
+            showToast(`ชำระสำเร็จ ${sysSettings.currency}${Math.floor(actualPayment).toLocaleString()}`);
+        }
+
+        function checkInterestCoverage(id, interest, suggested) {
+            const val = parseFloat(document.getElementById(`pay-input-${id}`).value);
+            const msgEl = document.getElementById(`interest-warning-${id}`);
+            const containerEl = document.getElementById(`pay-container-${id}`);
             
-            const textArea = document.createElement("textarea");
-            textArea.value = dataStr;
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                showToast('คัดลอกข้อมูล Export ลง Clipboard แล้ว!');
-            } catch (err) {
-                prompt('คัดลอกข้อความด้านล่างเพื่อเก็บ Backup:', dataStr);
+            containerEl.classList.remove('bg-indigo-600/20', 'border-indigo-500/30', 'bg-yellow-500/20', 'border-yellow-500/50', 'bg-red-500/20', 'border-red-500/50');
+            
+            if (isNaN(val)) {
+                containerEl.classList.add('bg-indigo-600/20', 'border-indigo-500/30');
+                msgEl.classList.add('hidden');
+                return;
             }
-            document.body.removeChild(textArea);
-        }
 
-        function importData() {
-            const input = prompt('วางข้อมูล Backup (JSON) ที่เคย Export ไว้ที่นี่:');
-            if (input) {
-                try {
-                    const data = JSON.parse(input);
-                    if (data.cards) cards = data.cards;
-                    if (data.history) history = data.history;
-                    if (data.sysSettings) sysSettings = data.sysSettings;
-                    saveData();
-                    localStorage.setItem('galaxy_settings', JSON.stringify(sysSettings));
-                    location.reload();
-                } catch(e) {
-                    alert('รูปแบบข้อมูลไม่ถูกต้อง!');
-                }
-            }
-        }
-
-        function calculateMonthsLeft(balance, monthlyPayment, annualRate, type) {
-            if (monthlyPayment <= 0 || balance <= 0) return 0;
-            const r = (annualRate / 100) / 12;
-            if (type === 'fixed') {
-                const monthlyInt = (balance * (annualRate/100)) / 12;
-                if (monthlyPayment <= monthlyInt) return Infinity;
-                return Math.ceil(balance / (monthlyPayment - monthlyInt));
+            if (val < interest && interest > 0) {
+                containerEl.classList.add('bg-red-500/20', 'border-red-500/50');
+                msgEl.textContent = 'ยอดไม่คลุมดอกเบี้ย!';
+                msgEl.className = 'text-[7px] text-red-400 font-bold uppercase animate-pulse mt-0.5 block';
+            } else if (val > suggested) {
+                containerEl.classList.add('bg-yellow-500/20', 'border-yellow-500/50');
+                msgEl.textContent = 'ยอดเยี่ยม! ประหยัดดอกเบี้ยได้ดีมาก';
+                msgEl.className = 'text-[7px] text-yellow-400 font-bold uppercase mt-0.5 block';
             } else {
-                if (balance * r >= monthlyPayment) return Infinity;
-                return Math.ceil(-Math.log(1 - (r * balance) / monthlyPayment) / Math.log(1 + r));
+                containerEl.classList.add('bg-indigo-600/20', 'border-indigo-500/30');
+                msgEl.classList.add('hidden');
             }
         }
 
         function renderDashboard() {
             const today = new Date().getDate();
-            cards.sort((a, b) => {
-                let diffA = a.due_day - today; if (diffA < 0) diffA += 31;
-                let diffB = b.due_day - today; if (diffB < 0) diffB += 31;
-                return diffA - diffB;
-            });
-
-            const totalMonthly = cards.reduce((sum, c) => sum + c.payment, 0);
+            const cur = sysSettings.currency;
+            const sortedCards = [...cards].sort((a, b) => ((a.due_day - today + 31) % 31) - ((b.due_day - today + 31) % 31));
             const totalBalance = cards.reduce((sum, c) => sum + c.balance, 0);
             const totalInitial = cards.reduce((sum, c) => sum + c.initial_debt, 0);
-            const totalLimit = cards.reduce((sum, c) => sum + c.limit, 0);
-            const totalInterest = cards.reduce((sum, c) => sum + (c.balance * (c.interest_rate/100/12)), 0);
+            const totalMonthly = cards.reduce((sum, c) => {
+                const payoff = c.balance + calculateInterest(c);
+                return sum + (payoff < c.payment ? payoff : c.payment);
+            }, 0);
+            const totalInterest = cards.reduce((sum, c) => sum + calculateInterest(c), 0);
             const progress = totalInitial > 0 ? ((totalInitial - totalBalance) / totalInitial) * 100 : 0;
-            const cur = sysSettings.currency;
-
             document.getElementById('stat-monthly').innerText = `${cur}${totalMonthly.toLocaleString()}`;
-            document.getElementById('stat-interest-sum').innerText = `ดอกเบี้ย ${cur}${totalInterest.toLocaleString(undefined, {maximumFractionDigits:0})}`;
+            document.getElementById('stat-interest-sum').innerText = `ดอกเบี้ยเดือนนี้ ${cur}${Math.floor(totalInterest).toLocaleString()}`;
+            document.getElementById('stat-total-debt').innerText = `${cur}${totalBalance.toLocaleString()}`;
             document.getElementById('stat-progress-percent').innerText = `${Math.max(0, Math.floor(progress))}%`;
             document.getElementById('stat-progress-bar').style.width = `${Math.max(0, Math.min(100, progress))}%`;
-            document.getElementById('stat-total-debt').innerText = `${cur}${totalBalance.toLocaleString()}`;
             document.getElementById('card-count').innerText = `${cards.length} รายการ`;
-
+            const maxInterest = Math.max(...cards.map(c => c.interest_rate), 0);
             const listEl = document.getElementById('detailed-list');
-            listEl.innerHTML = cards.map(card => {
-                const months = calculateMonthsLeft(card.balance, card.payment, card.interest_rate, card.interest_type);
+            listEl.innerHTML = sortedCards.map(card => {
+                const interest = calculateInterest(card);
+                const payoff = card.balance + interest;
+                const sug = payoff < card.payment ? payoff : card.payment;
                 const isUrgent = Math.abs(card.due_day - today) <= 3;
-                const available = card.limit - card.balance;
+                const isHigh = card.interest_rate >= maxInterest && cards.length > 1 && maxInterest > 0;
+                const isRev = ['credit_card', 'cash_card'].includes(card.card_type);
+                const isZeroInterest = card.interest_rate === 0;
+                
+                const rateDisplay = isZeroInterest ? '' : `${card.orig_rate}${card.orig_unit === 'month' ? '%/เดือน' : '%/ปี'} • `;
+                const highInterestBadge = isHigh ? '<div class="absolute top-0 right-0 bg-indigo-500/20 text-[7px] text-indigo-300 px-2 py-0.5 rounded-bl-lg font-bold">จ่ายใบนี้ก่อนประหยัดดอกเบี้ย!</div>' : '';
+                const balanceLabel = isRev ? "ยอดที่ใช้ไปแล้ว:" : "เงินต้นคงเหลือ:";
+                
+                let secondLabel = isRev ? "วงเงินสูงสุด / งบที่รูดได้" : "ยอดกู้รวม / จ่ายคืนแล้ว";
+                let secondValue = "";
+                
+                if (isRev) {
+                    const available = card.limit - card.balance;
+                    const availPercent = card.limit > 0 ? (available / card.limit) * 100 : 0;
+                    let availColor = "text-green-400";
+                    if (availPercent <= 20) availColor = "text-red-400";
+                    else if (availPercent <= 50) availColor = "text-yellow-400";
+                    secondValue = `${cur}${card.limit.toLocaleString()} / <span class="${availColor} font-bold">${cur}${available.toLocaleString()}</span>`;
+                } else {
+                    const paidAmount = card.initial_debt - card.balance;
+                    secondValue = `${cur}${card.initial_debt.toLocaleString()} / <span class="text-green-400 font-bold">${cur}${paidAmount.toLocaleString()}</span>`;
+                }
+
+                const breakdownLabel = isZeroInterest ? "ยอดหักหนี้จริง" : "ยอดหักหนี้จริง / ค่าธรรมเนียม(ดอกเบี้ย)";
+                const breakdownValue = isZeroInterest 
+                    ? `<span class="text-green-400">${cur}${Math.floor(sug).toLocaleString()}</span>`
+                    : `<span class="text-green-400">${cur}${Math.floor(Math.max(0, sug - interest)).toLocaleString()}</span> / <span class="text-red-400">${cur}${Math.floor(interest).toLocaleString()}</span>`;
 
                 return `
-                    <div class="glass-card p-4 space-y-3">
+                    <div class="glass-card p-4 space-y-3 relative overflow-hidden">
+                        ${highInterestBadge}
                         <div class="flex justify-between items-start">
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 mt-2">
                                     <h4 class="text-sm font-bold text-white">${card.name}</h4>
-                                    <span class="text-[8px] px-2 py-0.5 rounded-full ${isUrgent ? 'badge-urgent' : 'badge-info'} uppercase font-bold">
-                                        ทุกวันที่ ${card.due_day}
-                                    </span>
+                                    <span class="text-[8px] px-2 py-0.5 rounded-full ${isUrgent ? 'badge-urgent' : 'badge-info'} uppercase font-bold">DUE: ${card.due_day}</span>
+                                    ${sug === payoff ? '<span class="text-[8px] px-2 py-0.5 rounded-full badge-final uppercase font-bold">งวดสุดท้าย!</span>' : ''}
                                 </div>
-                                <p class="text-[9px] text-gray-500 uppercase mt-0.5">${card.card_type === 'credit' ? 'บัตรเครดิต' : 'เงินกู้'} • ดอกเบี้ย ${card.interest_rate}%</p>
+                                <p class="text-[9px] text-gray-500 uppercase mt-0.5">${rateDisplay}${getTypeLabel(card.card_type)}</p>
                             </div>
-                            <button onclick="makePayment(${card.id})" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] px-3 py-1.5 rounded-lg font-bold shadow-lg transition-all active:scale-90">
-                                PAY ${cur}${card.payment.toLocaleString()}
-                            </button>
+                            <div class="flex flex-col items-end gap-1 mt-1">
+                                <div id="pay-container-${card.id}" class="flex items-center bg-indigo-600/20 border border-indigo-500/30 rounded-lg overflow-hidden transition-colors">
+                                    <span class="pl-2 text-[9px] text-indigo-300 font-bold">${cur}</span>
+                                    <input type="number" id="pay-input-${card.id}" oninput="checkInterestCoverage(${card.id}, ${interest}, ${sug})" value="${Math.floor(sug)}" class="w-16 bg-transparent text-[10px] text-white font-bold p-1 focus:outline-none text-right">
+                                    <button onclick="makePayment(${card.id})" class="bg-indigo-600 text-white text-[10px] px-2 py-1.5 font-bold active:scale-95 transition-all ml-1">PAY</button>
+                                </div>
+                                <p id="interest-warning-${card.id}" class="hidden text-[7px] text-red-400 font-bold uppercase animate-pulse mt-0.5">ยอดไม่คลุมดอกเบี้ย!</p>
+                            </div>
                         </div>
-                        
                         <div class="grid grid-cols-2 gap-4 text-[9px] border-y border-white/5 py-2">
-                            <div>
-                                <p class="text-gray-500 uppercase">วงเงินเต็ม / คงเหลือ</p>
-                                <p class="text-gray-200">${cur}${card.limit.toLocaleString()} / <span class="text-green-400">${cur}${available.toLocaleString()}</span></p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-gray-500 uppercase">จะหมดหนี้ใน</p>
-                                <p class="${months === Infinity ? 'text-red-400' : 'text-blue-400'} font-bold">${months === Infinity ? 'ชำระไม่พอดอกเบี้ย' : months + ' เดือน'}</p>
-                            </div>
+                            <div><p class="text-gray-500 uppercase">ประมาณการ ${breakdownLabel}</p><p class="text-gray-200">${breakdownValue}</p></div>
+                            <div class="text-right"><p class="text-gray-500 uppercase">${secondLabel}</p><p class="text-gray-200">${secondValue}</p></div>
                         </div>
-
                         <div class="flex justify-between items-center text-[10px]">
-                            <span class="text-gray-400">หนี้ปัจจุบัน: <span class="text-white font-bold">${cur}${card.balance.toLocaleString()}</span></span>
-                            <button onclick="deleteCard(${card.id})" class="text-gray-700 hover:text-red-500 transition-colors text-[9px]">ลบรายการ</button>
+                            <span class="text-gray-400">${balanceLabel} <span class="text-white font-bold">${cur}${card.balance.toLocaleString()}</span></span>
+                            <button onclick="deleteCard(${card.id})" class="text-gray-700 hover:text-red-500 text-[9px] flex items-center gap-1">ลบ</button>
                         </div>
                     </div>
                 `;
             }).join('');
-            updateChart(totalBalance, totalLimit - totalBalance);
+            updateChart(totalBalance, totalInitial - totalBalance);
         }
+
+        function getTypeLabel(type) {
+            const types = { credit_card: 'บัตรเครดิต', cash_card: 'บัตรกดเงินสด', home_loan: 'บ้าน', car_loan: 'รถยนต์', personal_loan: 'ส่วนบุคคล', informal_loan: 'นอกระบบ' };
+            return types[type] || type;
+        }
+
+        function toggleHistoryMonth(month) { historyExpanded[month] = !historyExpanded[month]; saveData(); renderHistory(); }
 
         function renderHistory() {
-            const listEl = document.getElementById('history-list');
-            if (history.length === 0) {
-                listEl.innerHTML = `<div class="p-10 text-center text-gray-600 text-xs italic">ยังไม่มีประวัติการชำระเงิน</div>`;
-                return;
+            const cur = sysSettings.currency;
+            if (!history.length) { document.getElementById('history-list').innerHTML = '<p class="text-center text-[10px] text-gray-600 py-10">ยังไม่มีประวัติ</p>'; return; }
+            const grouped = history.reduce((groups, item) => {
+                const dateObj = new Date(item.timestamp || Date.now());
+                const monthYear = dateObj.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+                if (!groups[monthYear]) groups[monthYear] = { items: [], total: 0 };
+                groups[monthYear].items.push(item);
+                groups[monthYear].total += item.amount;
+                return groups;
+            }, {});
+            let html = '';
+            for (const month in grouped) {
+                const isExpanded = historyExpanded[month] !== false;
+                html += `
+                    <div class="space-y-3">
+                        <div onclick="toggleHistoryMonth('${month}')" class="flex justify-between items-end border-b border-white/5 pb-2 px-1 cursor-pointer">
+                            <h4 class="text-xs font-bold text-indigo-300 uppercase">${month}</h4>
+                            <p class="text-[10px] text-gray-400">จ่ายรวม: <span class="text-white">${cur}${grouped[month].total.toLocaleString()}</span></p>
+                        </div>
+                        <div class="${isExpanded ? '' : 'hidden'} space-y-2">
+                            ${grouped[month].items.map(h => {
+                                const interestText = h.interest > 0 ? ` | ดอก ${Math.floor(h.interest)}` : '';
+                                return `
+                                <div class="glass-card p-3 flex justify-between items-center border-l-2 border-indigo-500">
+                                    <div><p class="text-xs font-bold text-white">${h.name} ${h.isManual?'<span class="text-[7px] text-amber-400">Manual</span>':''}</p><p class="text-[8px] text-gray-500 uppercase">${getTypeLabel(h.card_type)}</p></div>
+                                    <div class="text-right"><p class="text-xs font-bold text-green-400">+ ${cur}${h.amount.toLocaleString()}</p><p class="text-[8px] text-gray-500">หักหนี้จริง ${Math.floor(h.principal)}${interestText}</p></div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
             }
-            listEl.innerHTML = history.map(h => `
-                <div class="glass-card p-3 flex justify-between items-center border-l-2 border-green-500">
-                    <div>
-                        <p class="text-xs font-bold text-white">${h.cardName}</p>
-                        <p class="text-[9px] text-gray-500">${h.date}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-xs font-bold text-green-400">+ ${sysSettings.currency}${h.amount.toLocaleString()}</p>
-                        <p class="text-[8px] text-gray-500 uppercase">ชำระแล้ว</p>
-                    </div>
-                </div>
-            `).join('');
+            document.getElementById('history-list').innerHTML = html;
         }
 
-        function updateChart(debt, available) {
+        function updateChart(debt, paid) {
             const ctx = document.getElementById('debtChart').getContext('2d');
             if (myChart) myChart.destroy();
-            myChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['หนี้', 'ว่าง'],
-                    datasets: [{ data: [debt, Math.max(0, available)], backgroundColor: ['#f87171', '#34d399'], borderColor: 'transparent' }]
-                },
-                options: { cutout: '85%', responsive: true, plugins: { legend: { display: false } } }
-            });
+            myChart = new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [debt, paid], backgroundColor: ['#f87171', '#34d399'], borderColor: 'transparent' }] }, options: { cutout: '85%', plugins: { legend: { display: false } } } });
         }
 
-        function deleteCard(id) { if(confirm('ลบรายการนี้?')) { cards = cards.filter(c => c.id !== id); saveData(); renderDashboard(); } }
-        function clearAll() { if(confirm('แน่ใจหรือไม่ที่จะลบข้อมูลทุกอย่างในเครื่อง?')) { cards = []; history = []; saveData(); location.reload(); } }
+        async function cloudBackup() {
+            if(!sysSettings.sheetUrl) return alert('ระบุ URL ใน Settings');
+            showToast('Syncing...');
+            await fetch(sysSettings.sheetUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'backup', data: { cards, history, sysSettings } }) });
+            showToast('Backup Success!');
+        }
 
-        window.onload = renderDashboard;
+        async function cloudRestore() {
+            if(!sysSettings.sheetUrl) return alert('ระบุ URL ใน Settings');
+            try {
+                const res = await fetch(`${sysSettings.sheetUrl}?action=restore`);
+                const result = await res.json();
+                if(result.cards) { cards = result.cards; history = result.history; sysSettings = result.sysSettings; saveData(); location.reload(); }
+            } catch(e) { alert('Restore failed.'); }
+        }
+
+        function deleteCard(id) {
+            const index = cards.findIndex(c => c.id === id);
+            if(index !== -1) { lastDeletedCard = cards[index]; cards.splice(index, 1); saveData(); renderDashboard(); showToast(`ลบแล้ว`, true); }
+        }
     </script>
 </body>
 </html>
